@@ -1,0 +1,107 @@
+# Compilación en la nube de Acuarius para las dos tiendas.
+#
+# Este equipo no tiene Xcode ni Android Studio (y no le caben): Codemagic
+# compila en sus propias máquinas, firma y sube. Las llaves NUNCA van en este
+# repositorio: viven en Codemagic, en los grupos de variables que se nombran
+# abajo (Team settings → Global variables and secrets). Ver README.md.
+#
+# Se lanzan a mano desde Codemagic (Start new build). Ningún flujo publica a
+# producción: iPhone llega a TestFlight y Android a la prueba interna, en
+# borrador. Pasar a revisión es una decisión que se toma en cada consola.
+
+definitions:
+  instancias: &mac
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+  version: &version
+    name: Versión desde package.json
+    script: |
+      VERSION=$(node -p "require('./package.json').version")
+      echo "VERSION=$VERSION" >> $CM_ENV
+      echo "Versión $VERSION"
+
+workflows:
+  ios-testflight:
+    name: iPhone → TestFlight
+    <<: *mac
+    environment:
+      # APP_STORE_CONNECT_ISSUER_ID, APP_STORE_CONNECT_KEY_IDENTIFIER,
+      # APP_STORE_CONNECT_PRIVATE_KEY (el .p8 que creó AIXION) y
+      # CERTIFICATE_PRIVATE_KEY (la llave del certificado de distribución).
+      groups:
+        - app_store_aixion
+      vars:
+        BUNDLE_ID: app.acuarius
+        APP_STORE_APPLE_ID: 6846965613
+      node: 22
+      xcode: latest
+    scripts:
+      - *version
+      - name: Dependencias
+        script: npm ci
+      - name: Capacitor → iOS
+        script: npx cap sync ios
+      - name: Firma (crea el certificado y el perfil si faltan)
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
+          keychain add-certificates
+          xcode-project use-profiles --project ios/App/App.xcodeproj
+      - name: Compilar el .ipa
+        script: |
+          # El número de compilación sigue al último de TestFlight: Apple
+          # rechaza uno repetido, y el error llega tarde y sin decir por qué.
+          ULTIMO=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0)
+          NUMERO=$((ULTIMO + 1))
+          echo "Compilación $VERSION ($NUMERO)"
+          xcode-project build-ipa \
+            --project ios/App/App.xcodeproj \
+            --scheme App \
+            --archive-xcargs "MARKETING_VERSION=$VERSION CURRENT_PROJECT_VERSION=$NUMERO"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
+        key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
+        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
+        submit_to_testflight: true
+
+  android-interna:
+    name: Android → prueba interna (borrador)
+    instance_type: linux_x2
+    max_build_duration: 60
+    environment:
+      # La llave de subida, cargada en Team settings → Code signing identities
+      # → Android keystores con esta referencia.
+      android_signing:
+        - acuarius_subida
+      # GCLOUD_SERVICE_ACCOUNT_CREDENTIALS: la cuenta de servicio de Play.
+      groups:
+        - google_play_aixion
+      vars:
+        PAQUETE: app.acuarius
+      node: 22
+      java: 21
+    scripts:
+      - *version
+      - name: Dependencias
+        script: npm ci
+      - name: Capacitor → Android
+        script: npx cap sync android
+      - name: Compilar el .aab
+        script: |
+          # Play rechaza un versionCode repetido: se sigue al último subido.
+          # Antes de la primera subida no hay ninguno y se empieza en 1.
+          ULTIMO=$(google-play get-latest-build-number --package-name "$PAQUETE" || echo 0)
+          NUMERO=$((ULTIMO + 1))
+          echo "Compilación $VERSION ($NUMERO)"
+          cd android && ./gradlew bundleRelease -PversionCode=$NUMERO -PversionName=$VERSION
+    artifacts:
+      - android/app/build/outputs/bundle/release/*.aab
+    publishing:
+      google_play:
+        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+        track: internal
+        submit_as_draft: true

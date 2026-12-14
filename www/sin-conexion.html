@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- Se muestra cuando app.acuarius.app no carga (server.errorPath): sin
+     internet, o el servidor no responde. Nunca una pantalla en blanco: se dice
+     qué pasa y se ofrece reintentar. -->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Acuarius — sin conexión</title>
+  <style>
+    :root { --fondo:#ffffff; --texto:#0D0F1C; --suave:#5B6070; --marca:#1E2BCC; }
+    @media (prefers-color-scheme: dark) { :root { --fondo:#0D0F1C; --texto:#F3F4F8; --suave:#A3A8B8; --marca:#6F7BFF; } }
+    html,body { margin:0; height:100%; background:var(--fondo); color:var(--texto);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+    main { min-height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center;
+      gap:12px; padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
+      box-sizing:border-box; text-align:center; }
+    h1 { font-size:20px; margin:8px 0 0; }
+    p { margin:0; color:var(--suave); font-size:15px; line-height:1.45; max-width:320px; }
+    button { margin-top:12px; min-height:48px; padding:0 28px; border:0; border-radius:12px;
+      background:var(--marca); color:#fff; font-size:16px; font-weight:600; }
+    svg { width:56px; height:56px; color:var(--marca); }
+  </style>
+</head>
+<body>
+  <main>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M2 8.8a15 15 0 0 1 20 0"/><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16.1a5 5 0 0 1 7 0"/><path d="M12 20h.01"/><path d="M3 3l18 18"/>
+    </svg>
+    <h1 id="t">No pudimos conectar con Acuarius</h1>
+    <p id="d">Revisa tu conexión a internet y vuelve a intentarlo. Tus datos están a salvo.</p>
+    <button id="b" type="button">Reintentar</button>
+  </main>
+  <script>
+    // Quien usa la app en inglés la ve en inglés también aquí.
+    if (/^en\b/i.test(navigator.language || '')) {
+      document.getElementById('t').textContent = 'We couldn’t connect to Acuarius';
+      document.getElementById('d').textContent = 'Check your internet connection and try again. Your data is safe.';
+      document.getElementById('b').textContent = 'Try again';
+    }
+    document.getElementById('b').addEventListener('click', function () {
+      location.replace('https://app.acuarius.app/');
+    });
+  </script>
+</body>
+</html>

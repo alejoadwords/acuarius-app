@@ -1,0 +1,23 @@
+{
+  "appId": "app.acuarius",
+  "appName": "Acuarius",
+  "webDir": "www",
+  "appendUserAgent": "AcuariusApp/1.0.0",
+  "backgroundColor": "#ffffff",
+  "server": {
+    "url": "https://app.acuarius.app/",
+    "errorPath": "sin-conexion.html",
+    "allowNavigation": [
+      "app.acuarius.app",
+      "clerk.acuarius.app",
+      "accounts.acuarius.app"
+    ]
+  },
+  "ios": {
+    "contentInset": "never",
+    "scheme": "Acuarius"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

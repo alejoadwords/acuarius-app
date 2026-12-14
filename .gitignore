@@ -1,0 +1,8 @@
+node_modules/
+.DS_Store
+*.p8
+*.jks
+*.keystore
+*.mobileprovision
+*.p12
+google-play*.json
