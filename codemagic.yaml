@@ -3,7 +3,8 @@
 # Este equipo no tiene Xcode ni Android Studio (y no le caben): Codemagic
 # compila en sus propias máquinas, firma y sube. Las llaves NUNCA van en este
 # repositorio: viven en Codemagic, en los grupos de variables que se nombran
-# abajo (Team settings → Global variables and secrets). Ver README.md.
+# abajo (la app → Environment variables; la cuenta es personal, sin «Team
+# settings»). Se cargan por la API de Codemagic. Ver README.md.
 #
 # Se lanzan a mano desde Codemagic (Start new build). Ningún flujo publica a
 # producción: iPhone llega a TestFlight y Android a la prueba interna, en

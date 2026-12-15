@@ -35,8 +35,9 @@ Codemagic. `.gitignore` y `npm run revisar` frenan cualquier llave que se cuele.
 | `apple-certificado-llave.pem` | llave del certificado de distribución de Apple | grupo `app_store_aixion` → `CERTIFICATE_PRIVATE_KEY` |
 | `acuarius-subida.jks` + `.txt` | llave de subida a Google Play | Code signing identities → Android keystores, referencia `acuarius_subida` |
 
-Grupo `app_store_aixion` (Team settings → Global variables and secrets, todas
-marcadas *Secret*):
+Grupo `app_store_aixion` (en Codemagic: la app → *Environment variables*, todas
+marcadas *Secret*; cargadas el 14-12-2026 con la API de Codemagic, cuyo token
+está en `~/.secrets/codemagic-token.txt`):
 
 - `APP_STORE_CONNECT_ISSUER_ID` = `2af62f82-b104-406a-a352-1a6e46d9b1e7`
 - `APP_STORE_CONNECT_KEY_IDENTIFIER` = `4BJZA93PPM`
