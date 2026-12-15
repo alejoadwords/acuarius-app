@@ -44,10 +44,20 @@ workflows:
         script: npx cap sync ios
       - name: Firma (crea el certificado y el perfil si faltan)
         script: |
-          keychain initialize
-          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
-          keychain add-certificates
-          xcode-project use-profiles --project ios/App/App.xcodeproj
+          # Fallar a la vista: la primera vez este paso salió «bien» sin haber
+          # creado nada, y el error apareció un paso después, sin explicación.
+          set -euo pipefail
+          mkdir -p build/registros
+          {
+            echo "Grupo cargado: issuer ${APP_STORE_CONNECT_ISSUER_ID:+sí}, key ${APP_STORE_CONNECT_KEY_IDENTIFIER:+sí}, p8 ${APP_STORE_CONNECT_PRIVATE_KEY:+sí}, certificado ${CERTIFICATE_PRIVATE_KEY:+sí}"
+            keychain initialize
+            app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --platform IOS --create --verbose
+            keychain add-certificates
+            xcode-project use-profiles --project ios/App/App.xcodeproj
+          } 2>&1 | tee build/registros/firma.log
+          PERFILES=$(ls "$HOME/Library/MobileDevice/Provisioning Profiles/" 2>/dev/null | wc -l)
+          echo "Perfiles instalados: $PERFILES"
+          [ "$PERFILES" -gt 0 ] || { echo "No quedó ningún perfil de firma instalado: ver build/registros/firma.log"; exit 1; }
       - name: Compilar el .ipa
         script: |
           # El número de compilación sigue al último de TestFlight: Apple
@@ -61,6 +71,7 @@ workflows:
             --archive-xcargs "MARKETING_VERSION=$VERSION CURRENT_PROJECT_VERSION=$NUMERO"
     artifacts:
       - build/ios/ipa/*.ipa
+      - build/registros/*.log
       - /tmp/xcodebuild_logs/*.log
     publishing:
       app_store_connect:
