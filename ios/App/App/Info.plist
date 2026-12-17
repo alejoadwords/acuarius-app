@@ -4,6 +4,10 @@
 <dict>
   <key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Acuarius usa el micrófono para grabar notas de voz que envías a tus clientes desde el inbox.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Acuarius usa la cámara para tomar fotos que envías a tus clientes o adjuntas a una oportunidad.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>es</string>
 	<key>CFBundleLocalizations</key>
