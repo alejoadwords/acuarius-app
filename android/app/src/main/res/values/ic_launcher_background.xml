@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#FFFFFF</color>
+    <!-- El azul del arranque de Android 12+: el punto medio del degradado del
+         ícono (#153EB0 → #152062), porque ahí el sistema solo acepta un color. -->
+    <color name="ic_launcher_background">#152F89</color>
 </resources>

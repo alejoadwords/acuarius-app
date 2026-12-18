@@ -43,6 +43,19 @@ ok(manifiesto.includes('android:screenOrientation="portrait"'), 'vertical, como 
 ok(/project\.findProperty\('versionCode'\)/.test(gradle), 'el versionCode lo pone Codemagic');
 ok(gradle.includes("System.getenv('CM_KEYSTORE_PATH')"), 'firma con la llave que guarda Codemagic');
 
+console.log('\nÍcono y arranque (herramientas/iconos.mjs)');
+{
+  // Cabecera PNG: ancho, alto y tipo de color (2 = RGB, 6 = RGBA).
+  const png = p => { const b = readFileSync(new URL('../' + p, import.meta.url)); return { w: b.readUInt32BE(16), h: b.readUInt32BE(20), tipo: b[25] }; };
+  const ic = png('ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png');
+  ok(ic.w === 1024 && ic.h === 1024, 'el ícono de iPhone mide 1024×1024');
+  ok(ic.tipo === 2, 'y no lleva canal alfa (App Store Connect rechaza la compilación si lo tiene, aunque sea opaco)');
+  const ad = leer('android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml');
+  ok(ad.includes('@mipmap/ic_launcher_background') && ad.includes('<monochrome'), 'el ícono adaptable de Android lleva el fondo de la marca y su versión monocromática');
+  const est = leer('android/app/src/main/res/values/styles.xml');
+  ok(est.includes('windowSplashScreenBackground') && est.includes('postSplashScreenTheme'), 'el arranque de Android 12+ usa el azul de la marca');
+}
+
 console.log('\nNada secreto en el repositorio');
 const archivos = execSync('git ls-files --cached --others --exclude-standard', { cwd: new URL('..', import.meta.url) }).toString().split('\n').filter(Boolean);
 const sospechosos = archivos.filter(f => /\.(p8|p12|jks|keystore|mobileprovision|pem|key)$/i.test(f) || /google-play.*\.json$|service.?account/i.test(f));

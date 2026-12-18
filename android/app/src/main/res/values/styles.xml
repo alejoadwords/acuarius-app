@@ -16,7 +16,13 @@
     </style>
 
 
+    <!-- Arranque. Android 11 o anterior pinta drawable/splash.png; del 12 en
+         adelante el sistema dibuja el ícono sobre windowSplashScreenBackground
+         y no deja poner una imagen a pantalla completa. -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
+        <item name="windowSplashScreenBackground">@color/ic_launcher_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>
