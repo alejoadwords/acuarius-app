@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arranque de Android 11 o anterior: el azul de la marca y el isotipo al
+     centro, a su tamaño. Antes era una imagen que el sistema estiraba a la
+     pantalla, y en un teléfono alargado la marca salía deformada. Así se ve
+     igual que el arranque de Android 12+, que dibuja el sistema. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/ic_launcher_background"/>
+    <!-- 240 dp, como el ícono del arranque de Android 12+: la marca ocupa el
+         tercio central, así se ve del mismo tamaño en los dos. -->
+    <item android:width="240dp" android:height="240dp" android:gravity="center"
+          android:drawable="@mipmap/ic_launcher_foreground"/>
+</layer-list>

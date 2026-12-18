@@ -54,6 +54,8 @@ console.log('\nÍcono y arranque (herramientas/iconos.mjs)');
   ok(ad.includes('@mipmap/ic_launcher_background') && ad.includes('<monochrome'), 'el ícono adaptable de Android lleva el fondo de la marca y su versión monocromática');
   const est = leer('android/app/src/main/res/values/styles.xml');
   ok(est.includes('windowSplashScreenBackground') && est.includes('postSplashScreenTheme'), 'el arranque de Android 12+ usa el azul de la marca');
+  ok(!existsSync(new URL('../android/app/src/main/res/drawable-port-xxhdpi/splash.png', import.meta.url)) && leer('android/app/src/main/res/drawable/splash.xml').includes('android:gravity="center"'),
+     'y el de Android 11 o anterior no estira una imagen (la marca salía deformada en teléfonos alargados)');
 }
 
 console.log('\nNada secreto en el repositorio');

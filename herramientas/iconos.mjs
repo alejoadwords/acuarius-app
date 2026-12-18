@@ -16,8 +16,8 @@
 //            ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732*.png   (3)
 //   Android  mipmap-*/ic_launcher.png, ic_launcher_round.png,
 //            ic_launcher_foreground.png, ic_launcher_background.png
-//            drawable*/splash.png (Android 11 o anterior; del 12 en adelante
-//            el sistema dibuja el ícono sobre el color de styles.xml)
+//            (el arranque de Android lo dibuja el sistema con el color de
+//            values/ic_launcher_background.xml y este primer plano)
 import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
 
@@ -77,13 +77,8 @@ for (const [d, f] of Object.entries(DENS)) {
   pon(`${RES}mipmap-${d}/ic_launcher.png`, { ancho: 48 * f, anchoMarca: 22 * f, forma: 'esquinas' });
   pon(`${RES}mipmap-${d}/ic_launcher_round.png`, { ancho: 48 * f, anchoMarca: 22 * f, forma: 'redondo' });
 }
-// Arranque de Android 11 o anterior, con los tamaños que trae Capacitor.
-const SPLASH = { mdpi: [320, 480], hdpi: [480, 800], xhdpi: [720, 1280], xxhdpi: [960, 1600], xxxhdpi: [1280, 1920] };
-for (const [d, [w, h]] of Object.entries(SPLASH)) {
-  pon(`${RES}drawable-port-${d}/splash.png`, { ancho: w, alto: h, anchoMarca: Math.round(w * 0.3), marcaLisa: true });
-  pon(`${RES}drawable-land-${d}/splash.png`, { ancho: h, alto: w, anchoMarca: Math.round(w * 0.3), marcaLisa: true });
-}
-pon(`${RES}drawable/splash.png`, { ancho: 480, alto: 320, anchoMarca: 96, marcaLisa: true });
+// El arranque de Android 11 o anterior ya no es una imagen: lo arma
+// drawable/splash.xml con el color y el primer plano del ícono.
 
 const nav = await chromium.launch();
 const pag = await nav.newPage();
