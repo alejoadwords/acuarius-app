@@ -6,3 +6,4 @@ node_modules/
 *.mobileprovision
 *.p12
 google-play*.json
+ios/App/CapApp-SPM/symlinks/

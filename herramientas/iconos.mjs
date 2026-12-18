@@ -18,6 +18,7 @@
 //            ic_launcher_foreground.png, ic_launcher_background.png
 //            (el arranque de Android lo dibuja el sistema con el color de
 //            values/ic_launcher_background.xml y este primer plano)
+//            drawable/ic_stat_acuarius.xml  el ícono pequeño de los avisos
 import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
 
@@ -79,6 +80,25 @@ for (const [d, f] of Object.entries(DENS)) {
 }
 // El arranque de Android 11 o anterior ya no es una imagen: lo arma
 // drawable/splash.xml con el color y el primer plano del ícono.
+
+// El ícono pequeño de los avisos de Android: vectorial, blanco y sin fondo
+// (Android lo pinta del color que mande el aviso). Con el ícono de la app en
+// su lugar, la barra de estado muestra un cuadrado blanco.
+{
+  const lado = VB.w / 0.84;   // el isotipo ocupa el 84 % del ancho
+  const dx = (lado - VB.w) / 2 - VB.x, dy = (lado - VB.h) / 2 - VB.y;
+  const r = (n) => Math.round(n * 100) / 100;
+  writeFileSync(new URL(RES + 'drawable/ic_stat_acuarius.xml', raiz), `<?xml version="1.0" encoding="utf-8"?>
+<!-- Generado por herramientas/iconos.mjs: no editar a mano. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="${r(lado)}" android:viewportHeight="${r(lado)}">
+    <group android:translateX="${r(dx)}" android:translateY="${r(dy)}">
+        <path android:fillColor="#FFFFFFFF" android:pathData="${MARCA}"/>
+    </group>
+</vector>
+`);
+}
 
 const nav = await chromium.launch();
 const pag = await nav.newPage();

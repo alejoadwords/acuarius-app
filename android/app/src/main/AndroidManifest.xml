@@ -25,6 +25,18 @@
 
         </activity>
 
+        <!-- Avisos (Firebase): el ícono pequeño blanco, el azul de la marca y el
+             canal que nombra el servidor (api/_push.js, channel_id 'avisos'). -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_acuarius" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/aviso_color" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="avisos" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

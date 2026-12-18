@@ -3,4 +3,6 @@
     <!-- El azul del arranque de Android 12+: el punto medio del degradado del
          ícono (#153EB0 → #152062), porque ahí el sistema solo acepta un color. -->
     <color name="ic_launcher_background">#152F89</color>
+    <!-- El color con que Android tiñe el ícono pequeño de los avisos. -->
+    <color name="aviso_color">#1E2BCC</color>
 </resources>
